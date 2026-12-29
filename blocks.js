@@ -2,7 +2,7 @@
 {
 const $=q=>document.querySelector(q), root=document.documentElement;
 const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)), mix=(a,b,t)=>a+(b-a)*t, smooth=t=>t*t*(3-2*t);
-const cv=$('#stage'), gl=cv.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'high-performance'});
+const cv=$('#stage'), gl=cv.getContext('webgl2',{alpha:true,antialias:false,powerPreference:'high-performance'});
 const isCalm=()=>root.classList.contains('calm');
 if(!gl)root.classList.add('nogl');
 
@@ -61,7 +61,7 @@ void bone(mat4 B[12],vec3 p,vec3 n,vec4 nw,vec4 c,vec3 mid,float half_m,mat4 R,v
   if(f.w>0.){float r=fract(p.x-time*.09*(1.+rnd.z*.6)),a=p.y*6.2832+r*-5.5-time*.5;r=mix(.02,1.,r);
     P=vec3(cos(a)*r,sin(a)*r*1.05,(r-1.)*.9+p.z*.12)*f.y+o;Nn=vec3(0,0,1);C=mix(mix(vec3(1.,.62,.2),vec3(1.,.25,.06),smoothstep(.0,.35,r)),vec3(.42,.02,.03),smoothstep(.3,.95,r));C*=.75+rnd.x*.4;s=f.z*f.y*(.5+rnd.y*.9)*smoothstep(1.,.86,r);return;}
   int k=int(c.w*255.+.5);mat4 M=B[k/16]*(1.-nw.w)+B[k%16]*nw.w;
-  vec3 q=(M*vec4(p*half_m+mid,1)).xyz-mid;P=(R*vec4(q/half_m,1)).xyz*f.y+o;Nn=normalize(mat3(R)*mat3(M)*nw.xyz);C=c.rgb;s=f.z*f.y*g.y*1.78;}
+  vec3 q=(M*vec4(p*half_m+mid,1)).xyz-mid;P=(R*vec4(q/half_m,1)).xyz*f.y+o;Nn=normalize(mat3(R)*mat3(M)*nw.xyz);C=c.rgb;s=f.z*f.y*g.y*1.6;}
 void main(){
   vec3 A,B_,Na,Nb,Ca,Cb;float sa,sb;
   bone(BA,pa,na.xyz,vec4(na.xyz,na.w),ca,ma,fa.x,RA,fa,oa,ga,A,Na,Ca,sa);
@@ -153,7 +153,7 @@ addEventListener('wheel',e=>{if(isCalm()||e.ctrlKey||e.shiftKey||Math.abs(e.delt
 for(const n of['keydown','touchstart','mousedown'])addEventListener(n,()=>glide=null,{passive:true});
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a||isCalm())return;const el=document.querySelector(a.getAttribute('href'));if(!el)return;e.preventDefault();glide={to:clamp(el.getBoundingClientRect().top+scrollY+(el.id==='top'?0:2),0,top_()),at:scrollY,v:0,slow:1};history.replaceState(null,'',a.getAttribute('href'));wake()});
 const now=()=>performance.now()/1000;
-const size=()=>{W=cv.clientWidth;H=cv.clientHeight;dpr=Math.min(phone?1.75:2,devicePixelRatio||1)*quality;cv.width=W*dpr;cv.height=H*dpr;if(gl)gl.viewport(0,0,cv.width,cv.height)};
+const size=()=>{W=cv.clientWidth;H=cv.clientHeight;dpr=2*quality /* drawn at double size, then shrunk: smooth edges, square blocks */;cv.width=W*dpr;cv.height=H*dpr;if(gl)gl.viewport(0,0,cv.width,cv.height)};
 const find=()=>{let best=secs[0],p=0;for(const s of secs){const b=s.el.getBoundingClientRect();if(b.top<=H*.5&&b.bottom>H*.5){best=s;p=clamp(-b.top/Math.max(1,b.height-H))}}if(best.name!==scene)soft=p;scene=best.name;prog=p};
 const go=(name)=>{if(B===name){next=null;return}if(!shapes[name]){shapes.load(name);return}
   if(!B){A=B=name;tr=1;born=now();return}if(tr>=.999){A=B;B=name;tr=0;next=null}else next=name};
@@ -162,7 +162,7 @@ let slow=0,quality=1;
 let last=0,places={},queued=false;
 const pin=$('#pin'),portal=$('#portal'),horror=$('#horror'),nav=$('#nav');
 function frame(ms){
-  queued=false;const calm=isCalm(),t=ms/1000,dt=Math.min(.05,t-last||.016);{const real=t-last;if(!calm&&last&&real<.25){slow=mix(slow,real,.03);if(slow>.024&&quality>.55&&t-born>3){quality*=.82;slow=.016;W=0}}}last=t;const T=calm?1.2:t;
+  queued=false;const calm=isCalm(),t=ms/1000,dt=Math.min(.05,t-last||.016);{const real=t-last;if(!calm&&last&&real<.25){slow=mix(slow,real,.03);if(slow>.024&&quality>.45&&t-born>3){quality*=.82;slow=.016;W=0}}}last=t;const T=calm?1.2:t;
   if(glide){const g=glide,w=g.slow?4.2:11;const acc=w*w*(g.to-g.at)-2*w*g.v;g.v+=acc*dt;g.at+=g.v*dt;scrollTo({top:g.at,behavior:'instant'});if(Math.abs(g.to-g.at)<.4&&Math.abs(g.v)<4)glide=null}
   if(cv.clientWidth!==W||cv.clientHeight!==H)size();
   {const was=scene;find();if(was!==scene&&(was==='shop'||scene==='shop')&&B==='monke'&&SCENE[scene](0,0).shape==='monke'&&tr>=1&&!isCalm()){A=B;tr=0}}nav.classList.toggle('on',scrollY>H*.55);
