@@ -61,7 +61,7 @@ void bone(mat4 B[12],vec3 p,vec3 n,vec4 nw,vec4 c,vec3 mid,float half_m,mat4 R,v
   if(f.w>0.){float r=fract(p.x-time*.09*(1.+rnd.z*.6)),a=p.y*6.2832+r*-5.5-time*.5;r=mix(.02,1.,r);
     P=vec3(cos(a)*r,sin(a)*r*1.05,(r-1.)*.9+p.z*.12)*f.y+o;Nn=vec3(0,0,1);C=mix(mix(vec3(1.,.62,.2),vec3(1.,.25,.06),smoothstep(.0,.35,r)),vec3(.42,.02,.03),smoothstep(.3,.95,r));C*=.75+rnd.x*.4;s=f.z*f.y*(.5+rnd.y*.9)*smoothstep(1.,.86,r);return;}
   int k=int(c.w*255.+.5);mat4 M=B[k/16]*(1.-nw.w)+B[k%16]*nw.w;
-  vec3 q=(M*vec4(p*half_m+mid,1)).xyz-mid;P=(R*vec4(q/half_m,1)).xyz*f.y+o;Nn=normalize(mat3(R)*mat3(M)*nw.xyz);C=c.rgb;s=f.z*f.y*g.y*1.42;}
+  vec3 q=(M*vec4(p*half_m+mid,1)).xyz-mid;P=(R*vec4(q/half_m,1)).xyz*f.y+o;Nn=normalize(mat3(R)*mat3(M)*nw.xyz);C=c.rgb;s=f.z*f.y*g.y*1.78;}
 void main(){
   vec3 A,B_,Na,Nb,Ca,Cb;float sa,sb;
   bone(BA,pa,na.xyz,vec4(na.xyz,na.w),ca,ma,fa.x,RA,fa,oa,ga,A,Na,Ca,sa);
